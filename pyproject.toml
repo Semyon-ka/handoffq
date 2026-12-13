@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "handoffq"
+version = "0.1.0"
+description = "A local queue for CLI agents that gates dependent work on reviewed results."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Semyon-ka/handoffq"
+
+[project.scripts]
+handoffq = "handoffq.cli:main"
+
+[tool.setuptools]
+packages = ["handoffq"]

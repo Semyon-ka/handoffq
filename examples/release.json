@@ -1,0 +1,19 @@
+[
+  {
+    "id": "changes",
+    "prompt": "Describe these two changes in one sentence. Users can export notes as CSV. Exported dates now use UTC.",
+    "criteria": "Mention CSV and UTC explicitly."
+  },
+  {
+    "id": "checks",
+    "prompt": "Summarize this test run. Three export checks passed. No check failed.",
+    "criteria": "Give the exact pass count and failure count."
+  },
+  {
+    "id": "notes",
+    "lane": "editor",
+    "needs": ["changes", "checks"],
+    "prompt": "Combine the two accepted summaries into one release note.",
+    "criteria": "Keep all verified facts. Do not invent a version or release date."
+  }
+]
