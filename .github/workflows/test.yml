@@ -21,6 +21,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest -v
       - run: python -m examples.demo
+      - run: python tools/pack.py
+      - run: python dist/handoffq.pyz --help
       - run: python -m pip install . --no-deps
       - run: handoffq --help
         working-directory: ${{ runner.temp }}

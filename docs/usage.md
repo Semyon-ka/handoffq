@@ -15,6 +15,20 @@ IDs and lane names must start with an ASCII letter or digit. They may also conta
 
 Loading the same plan again keeps all work. A different plan requires a different database. Repeated IDs, cycles, unknown fields, missing dependencies and duplicate work are rejected before insertion. Duplicate work means identical prompt, criteria and dependency set, even across lanes. Give independent reviewers distinct criteria.
 
+## Built-in adapters
+
+Each adapter runs at most one ready task. Check the task and approved inputs before sending them. Use `--lane` for routing, `--worker` for a label and `--model` for a model ID. The adapter name and requested model are stored with the attempt. A null model uses the CLI default. The receipt records the request, without attesting which model answered.
+
+| Option | Requirement | Behavior |
+|---|---|---|
+| `--codex` | Authenticated Codex CLI supporting `--ignore-user-config` | Uses read-only, ephemeral execution in the current Git checkout. |
+| `--claude` | Claude Code with credentials available to [bare mode](https://code.claude.com/docs/en/headless) | Uses print mode, no built-in tools, no session persistence and JSON output. Only the final answer is stored. |
+| `--ollama --model NAME` | A running Ollama instance and a model already installed | Posts to `http://127.0.0.1:11434/api/chat` without streaming. Requires a complete assistant response. |
+
+Hosted tools may incur charges. A local Ollama server can route cloud models off-device. Choose a local model for offline work. The queue does not install agents, download models or retry requests. For Ollama the optional timeout applies to socket operations. For CLI workers it limits subprocess runtime. The 64 KiB result limit applies to all workers. JSON adapter responses are limited to 1 MiB before extracting text.
+
+From the source checkout, `python tools/pack.py` creates a standalone `dist/handoffq.pyz` with the CLI, board and license. Use `python dist/handoffq.pyz` instead of `handoffq` in the examples.
+
 ## Worker contract
 
 `handoffq run --lane editor --worker writer --timeout 120 -- PROGRAM ARG` selects one ready task from the editor lane. The timeout is optional and measured in seconds. Other ready lanes are left alone. An idle call exits successfully and returns `{"state":"idle","lane":"editor"}`.

@@ -79,15 +79,15 @@ class Queue:
                 db.executemany("INSERT INTO tasks(name,spec) VALUES (?,?)", specs)
         return digest(plan)
 
-    def status(self):
+    def status(self, *, details=False):
         with self._open() as db:
             return [
                 dict(id=t["id"], lane=t["lane"], state=state, waiting=waiting,
-                     attempt=r["latest"], receipt=r["receipt"])
+                     attempt=r["latest"], receipt=r["receipt"], **({"spec": t} if details else {}))
                 for t, r, state, waiting in _snapshot(db)
             ]
 
-    def claim(self, worker, lane="default"):
+    def claim(self, worker, lane="default", *, adapter=None):
         label(worker)
         label(lane)
         with self._open(write=True) as db:
@@ -106,6 +106,8 @@ class Queue:
                     feedback = json.loads(previous["request"])["feedback"]
                 request = dict(task=task, attempt=token, worker=worker,
                                inputs=inputs, feedback=feedback)
+                if adapter is not None:
+                    request["adapter"] = adapter
                 db.execute(
                     "INSERT INTO attempts(id, task, request, state) VALUES (?,?,?,'running')",
                     (token, task["id"], encode(request)),

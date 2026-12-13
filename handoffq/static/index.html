@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>handoffq · Review board</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/board.css">
+  <script defer src="/board.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#115548"/><g stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9v9q0 5 5 5h10M8 14h7q4 0 4-5"/><path d="m20 19 4 4-4 4"/><circle cx="8" cy="8" r="2"/><circle cx="19" cy="7" r="2"/></g></svg>handoffq</div>
+  <span class="product">Review board</span>
+  <span id="mode" class="mode"></span>
+  <button id="refresh" type="button">Refresh</button>
+</div></header>
+<main class="wrap">
+  <p id="error" role="alert" hidden></p>
+  <section class="summary">
+    <div><h1 id="name">Queue</h1><p id="description">Loading tasks…</p></div>
+    <div class="progress"><div><span id="complete"></span><strong id="percent"></strong></div><progress id="meter" aria-label="Accepted tasks"></progress></div>
+  </section>
+  <div id="coach" hidden><span class="tip">Try it</span><span id="hint"></span><button type="button" id="reset">Reset demo</button></div>
+  <div class="columns">
+    <aside><div class="tasks-head"><h2>Tasks</h2><select aria-label="Filter tasks" id="filter"><option value="">All states</option></select></div>
+      <input id="search" type="search" placeholder="Find a task…" aria-label="Find a task" hidden>
+      <nav id="tasks" aria-label="Tasks"></nav>
+    </aside>
+    <article aria-label="Task detail" id="detail"></article>
+  </div>
+  <section class="history"><h2>Recent activity <small>UTC</small></h2><div id="events"></div></section>
+  <footer>Local SQLite queue <span>Only accepted results pass to dependent tasks.</span></footer>
+  <p id="notice" role="status" aria-live="polite"></p>
+</main>
+</body></html>

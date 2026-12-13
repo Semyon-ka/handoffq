@@ -14,6 +14,9 @@ def parser():
     root = argparse.ArgumentParser(prog="handoffq", description="Review results before dependent work runs.")
     root.add_argument("--db", default="handoffq.sqlite3", help="local database (one plan per file)")
     commands = root.add_subparsers(dest="action", required=True)
+    board = commands.add_parser("board", help="start a local review board")
+    board.add_argument("--demo", action="store_true", help="try a temporary queue with offline fixtures")
+    board.add_argument("--port", type=int, default=0, help="loopback port (default: auto-select)")
     load = commands.add_parser("load", help="validate and import a JSON plan")
     load.add_argument("plan", type=Path)
     status = commands.add_parser("status", help="show current states and blockers")
@@ -23,7 +26,11 @@ def parser():
     run.add_argument("--worker", help="worker label for the audit log")
     run.add_argument("--lane", default="default", help="only run tasks assigned to this lane")
     run.add_argument("--timeout", type=int, help="seconds before marking the outcome uncertain")
-    run.add_argument("--codex", action="store_true", help="send to the installed Codex CLI in read-only mode")
+    adapters = run.add_mutually_exclusive_group()
+    adapters.add_argument("--codex", action="store_true", help="use Codex CLI in read-only mode")
+    adapters.add_argument("--claude", action="store_true", help="use Claude Code in bare print mode")
+    adapters.add_argument("--ollama", action="store_true", help="use the loopback Ollama chat API")
+    run.add_argument("--model", help="model ID for a built-in adapter (required for Ollama)")
     run.add_argument("command", nargs=argparse.REMAINDER, help="-- PROGRAM [ARGS...]")
     for action, help_text in (
         ("show", "inspect the latest request and result"),
@@ -52,6 +59,10 @@ def parser():
 def dispatch(args):
     q = Queue(args.db)
     action = args.action
+    if action == "board":
+        from .board import serve
+        serve(q, args.port, demo=args.demo)
+        return None
     if action == "load":
         return {"plan_sha256": q.load(args.plan.read_text(encoding="utf-8-sig"))}
     if action == "status":
@@ -68,8 +79,8 @@ def dispatch(args):
         argv = args.command
         if argv[:1] == ["--"]:
             argv = argv[1:]
-        return run_one(q, argv, worker=args.worker or ("codex" if args.codex else "cli"),
-                       lane=args.lane, timeout=args.timeout, codex=args.codex)
+        return run_one(q, argv, worker=args.worker, lane=args.lane, timeout=args.timeout,
+                       codex=args.codex, claude=args.claude, ollama=args.ollama, model=args.model)
     if action == "show":
         return q.show(args.task)
     if action == "review":
